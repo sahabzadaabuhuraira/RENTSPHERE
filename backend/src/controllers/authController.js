@@ -12,7 +12,6 @@ const register = async (req, res, next) => {
       return res.status(400).json({ message: 'full_name, email, and password are required.' });
     }
 
-    // Only an authenticated admin can assign non-customer roles
     let assignedRole = 'customer';
     if (role && VALID_ROLES.includes(role)) {
       if (role !== 'customer' && (!req.user || req.user.role !== 'admin')) {

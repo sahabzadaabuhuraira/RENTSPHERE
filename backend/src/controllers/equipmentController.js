@@ -1,6 +1,5 @@
 const pool = require('../config/db');
 
-// --- CATEGORIES ---
 const getCategories = async (req, res, next) => {
   try {
     const result = await pool.query('SELECT * FROM equipment_categories ORDER BY name ASC');
@@ -25,7 +24,6 @@ const createCategory = async (req, res, next) => {
   }
 };
 
-// --- EQUIPMENT CATALOG ---
 const getAllEquipment = async (req, res, next) => {
   try {
     const { search = '', category_id, sort = 'newest', page = 1, limit = 10 } = req.query;
@@ -227,7 +225,6 @@ const deleteEquipment = async (req, res, next) => {
   }
 };
 
-// --- EQUIPMENT PHOTOS ---
 const uploadEquipmentPhoto = async (req, res, next) => {
   try {
     const { id } = req.params;
@@ -257,7 +254,6 @@ const uploadEquipmentPhoto = async (req, res, next) => {
   }
 };
 
-// --- INDIVIDUAL SERIAL-NUMBER UNITS ---
 const getUnitsByEquipment = async (req, res, next) => {
   try {
     const { id } = req.params;
