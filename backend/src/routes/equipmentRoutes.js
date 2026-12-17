@@ -44,18 +44,15 @@ const upload = multer({
 
 const staffRoles = ['admin', 'manager', 'rental_staff'];
 
-// Categories
 router.get('/categories', getCategories);
 router.post('/categories', authMiddleware, roleMiddleware(...staffRoles), createCategory);
 
-// Equipment Catalog
 router.get('/equipment', getAllEquipment);
 router.get('/equipment/:id', getEquipmentById);
 router.post('/equipment', authMiddleware, roleMiddleware(...staffRoles), createEquipment);
 router.put('/equipment/:id', authMiddleware, roleMiddleware(...staffRoles), updateEquipment);
 router.delete('/equipment/:id', authMiddleware, roleMiddleware('admin', 'manager'), deleteEquipment);
 
-// Photos
 router.post(
   '/equipment/:id/photos',
   authMiddleware,
@@ -64,7 +61,6 @@ router.post(
   uploadEquipmentPhoto
 );
 
-// Individual Units
 router.get('/equipment/:id/units', getUnitsByEquipment);
 router.post('/equipment/:id/units', authMiddleware, roleMiddleware(...staffRoles), createUnit);
 router.patch('/units/:unitId/status', authMiddleware, roleMiddleware('admin', 'manager', 'rental_staff', 'technician'), updateUnitStatus);
