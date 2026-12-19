@@ -25,12 +25,20 @@ export default function Navbar() {
             Catalog
           </Link>
           {isStaff() && (
-            <Link
-              to="/manage"
-              className="text-sm font-semibold text-white hover:text-teal-300 transition"
-            >
-              Manage Inventory &amp; Units
-            </Link>
+            <>
+              <Link
+                to="/manage"
+                className="text-sm font-semibold text-white hover:text-teal-300 transition"
+              >
+                Manage Inventory &amp; Units
+              </Link>
+              <Link
+                to="/operations"
+                className="text-sm font-semibold text-white hover:text-teal-300 transition"
+              >
+                Operations
+              </Link>
+            </>
           )}
         </div>
 
