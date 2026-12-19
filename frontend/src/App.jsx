@@ -9,6 +9,7 @@ import RegisterPage from './pages/RegisterPage';
 import CatalogPage from './pages/CatalogPage';
 import EquipmentDetailPage from './pages/EquipmentDetailPage';
 import ManageEquipmentPage from './pages/ManageEquipmentPage';
+import HandoverBillingPage from './pages/HandoverBillingPage';
 
 export default function App() {
   return (
@@ -30,6 +31,7 @@ export default function App() {
                 </ProtectedRoute>
               }
             />
+            <Route path="/operations" element={<ProtectedRoute><HandoverBillingPage /></ProtectedRoute>} />
           </Routes>
         </div>
       </BrowserRouter>

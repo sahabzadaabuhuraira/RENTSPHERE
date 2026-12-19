@@ -6,6 +6,7 @@ const pool = require('./config/db');
 
 const authRoutes = require('./routes/authRoutes');
 const equipmentRoutes = require('./routes/equipmentRoutes');
+const handoverBillingRoutes = require('./routes/handoverBillingRoutes');
 const errorMiddleware = require('./middleware/errorMiddleware');
 
 const app = express();
@@ -24,6 +25,7 @@ app.get('/api/health', async (req, res) => {
 
 app.use('/api/auth', authRoutes);
 app.use('/api', equipmentRoutes);
+app.use('/api/operations', handoverBillingRoutes);
 
 app.use(errorMiddleware);
 
