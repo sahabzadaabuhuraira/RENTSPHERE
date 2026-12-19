@@ -38,6 +38,19 @@ export default function Navbar() {
               >
                 Operations
               </Link>
+              <Link to="/maintenance" className="text-sm font-semibold text-white hover:text-teal-300 transition">
+                Maintenance
+              </Link>
+              <Link to="/maintenance/work-orders" className="text-sm font-semibold text-white hover:text-teal-300 transition">
+                Work Orders
+              </Link>
+              <Link to="/maintenance/pricing" className="text-sm font-semibold text-white hover:text-teal-300 transition">
+                Pricing
+              </Link>
+              <Link to="/maintenance/audit-logs" className="text-sm font-semibold text-white hover:text-teal-300 transition">
+                Audit Logs
+              </Link>
+
             </>
           )}
         </div>

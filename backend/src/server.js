@@ -6,7 +6,16 @@ const pool = require('./config/db');
 
 const authRoutes = require('./routes/authRoutes');
 const equipmentRoutes = require('./routes/equipmentRoutes');
+
 const handoverBillingRoutes = require('./routes/handoverBillingRoutes');
+
+const maintenanceRoutes = require('./routes/maintenanceRoutes');
+const workOrderRoutes = require('./routes/workOrderRoutes');
+const costRoutes = require('./routes/costRoutes');
+const pricingRoutes = require('./routes/pricingRoutes');
+const auditRoutes = require('./routes/auditRoutes');
+const equipmentAvailabilityRoutes = require('./routes/equipmentAvailabilityRoutes');
+
 const errorMiddleware = require('./middleware/errorMiddleware');
 
 const app = express();
@@ -25,7 +34,15 @@ app.get('/api/health', async (req, res) => {
 
 app.use('/api/auth', authRoutes);
 app.use('/api', equipmentRoutes);
+
 app.use('/api/operations', handoverBillingRoutes);
+
+app.use('/api/maintenance', maintenanceRoutes);
+app.use('/api/work-orders', workOrderRoutes);
+app.use('/api/costs', costRoutes);
+app.use('/api/pricing', pricingRoutes);
+app.use('/api/audit-logs', auditRoutes);
+app.use('/api/equipment-availability', equipmentAvailabilityRoutes);
 
 app.use(errorMiddleware);
 

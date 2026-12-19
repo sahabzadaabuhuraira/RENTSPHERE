@@ -10,6 +10,13 @@ import CatalogPage from './pages/CatalogPage';
 import EquipmentDetailPage from './pages/EquipmentDetailPage';
 import ManageEquipmentPage from './pages/ManageEquipmentPage';
 import HandoverBillingPage from './pages/HandoverBillingPage';
+import MaintenanceDashboard from './pages/maintenance/MaintenanceDashboard';
+import Maintenance from './pages/maintenance/Maintenance';
+import WorkOrders from './pages/maintenance/WorkOrders';
+import HistoryCosts from './pages/maintenance/HistoryCosts';
+import DynamicPricing from './pages/maintenance/DynamicPricing';
+import AuditLogs from './pages/maintenance/AuditLogs';
+import EquipmentAvailability from './pages/maintenance/EquipmentAvailability';
 
 export default function App() {
   return (
@@ -32,6 +39,14 @@ export default function App() {
               }
             />
             <Route path="/operations" element={<ProtectedRoute><HandoverBillingPage /></ProtectedRoute>} />
+            
+            <Route path="/maintenance" element={<ProtectedRoute><MaintenanceDashboard /></ProtectedRoute>} />
+            <Route path="/maintenance/schedules" element={<ProtectedRoute><Maintenance /></ProtectedRoute>} />
+            <Route path="/maintenance/work-orders" element={<ProtectedRoute><WorkOrders /></ProtectedRoute>} />
+            <Route path="/maintenance/history-costs" element={<ProtectedRoute><HistoryCosts /></ProtectedRoute>} />
+            <Route path="/maintenance/pricing" element={<ProtectedRoute><DynamicPricing /></ProtectedRoute>} />
+            <Route path="/maintenance/availability" element={<ProtectedRoute><EquipmentAvailability /></ProtectedRoute>} />
+            <Route path="/maintenance/audit-logs" element={<ProtectedRoute><AuditLogs /></ProtectedRoute>} />
           </Routes>
         </div>
       </BrowserRouter>
