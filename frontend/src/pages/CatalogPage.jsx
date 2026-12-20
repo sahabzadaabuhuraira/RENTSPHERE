@@ -1,9 +1,14 @@
 import { useEffect, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import api, { ASSET_BASE_URL } from '../api/client';
+import { useAuth } from '../context/useAuth';
+import BookEquipmentModal from '../components/BookEquipmentModal';
 
 export default function CatalogPage() {
   const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const { user } = useAuth();
+
   const [items, setItems] = useState([]);
   const [categories, setCategories] = useState([]);
   const [search, setSearch] = useState(searchParams.get('search') || '');
@@ -12,6 +17,8 @@ export default function CatalogPage() {
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
+  const [bookingItem, setBookingItem] = useState(null);
+  const [bookingBanner, setBookingBanner] = useState('');
 
   useEffect(() => {
     api.get('/categories')
@@ -48,6 +55,13 @@ export default function CatalogPage() {
     };
   }, [search, categoryId, sort, page]);
 
+  const handleBookClick = (item) => {
+    if (!user) {
+      navigate('/login');
+      return;
+    }
+    setBookingItem(item);
+  };
 
   return (
     <div className="w-full px-6 lg:px-10 py-8">
@@ -60,7 +74,18 @@ export default function CatalogPage() {
         </div>
       </div>
 
-      {/* Filters */}
+      {bookingBanner && (
+        <div className="mb-6 p-4 rounded-xl bg-teal-50 border border-teal-200 text-teal-900 flex flex-wrap items-center justify-between gap-3">
+          <span className="text-sm font-semibold">{bookingBanner}</span>
+          <Link
+            to="/reservations"
+            className="px-3.5 py-1.5 rounded-lg bg-[#0d9488] text-white text-xs font-semibold"
+          >
+            My Bookings
+          </Link>
+        </div>
+      )}
+
       <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs grid grid-cols-1 md:grid-cols-3 gap-3 mb-6">
         <input
           type="text"
@@ -101,7 +126,6 @@ export default function CatalogPage() {
         </select>
       </div>
 
-      {/* Equipment Grid */}
       {loading ? (
         <p className="text-neutral-600 text-sm">Loading equipment...</p>
       ) : items.length === 0 ? (
@@ -142,7 +166,7 @@ export default function CatalogPage() {
                 </div>
               </div>
 
-              <div className="px-5 py-3.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
+              <div className="px-5 py-3.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-2">
                 <div>
                   <p className="text-sm font-bold text-black">
                     PKR {Number(item.base_daily_rate).toLocaleString()}
@@ -153,19 +177,54 @@ export default function CatalogPage() {
                   </p>
                 </div>
 
-                <Link
-                  to={`/equipment/${item.id}`}
-                  className="px-3.5 py-1.5 rounded-lg bg-[#0d9488] hover:bg-teal-700 text-white text-xs font-semibold transition"
-                >
-                  View Units
-                </Link>
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    disabled={Number(item.available_units) <= 0}
+                    onClick={() => handleBookClick(item)}
+                    className="px-3 py-1.5 rounded-lg bg-[#0d9488] hover:bg-teal-700 text-white text-xs font-semibold transition disabled:opacity-40"
+                  >
+                    Book Now
+                  </button>
+                  <Link
+                    to={`/equipment/${item.id}`}
+                    className="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-black text-xs font-semibold transition"
+                  >
+                    View Units
+                  </Link>
+                </div>
               </div>
             </div>
           ))}
         </div>
       )}
 
-      {/* Pagination */}
+      {bookingItem && (
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+          <div className="w-full max-w-md space-y-2">
+            <div className="flex justify-end">
+              <button
+                type="button"
+                onClick={() => setBookingItem(null)}
+                className="px-3 py-1 rounded-lg bg-white text-slate-800 text-xs font-semibold"
+              >
+                Close
+              </button>
+            </div>
+            <BookEquipmentModal
+              equipment={{
+                ...bookingItem,
+                security_deposit: bookingItem.security_deposit_amount,
+              }}
+              onBooked={(created) => {
+                setBookingItem(null);
+                setBookingBanner(`Booking request #${created.id} created for ${bookingItem.name}.`);
+              }}
+            />
+          </div>
+        </div>
+      )}
+
       {totalPages > 1 && (
         <div className="mt-6 flex items-center justify-center gap-3">
           <button

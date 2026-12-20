@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import api, { ASSET_BASE_URL } from '../api/client';
+import { useAuth } from '../context/useAuth';
+import BookEquipmentModal from '../components/BookEquipmentModal';
 
 const STATUS_STYLES = {
   available: 'bg-teal-50 text-[#0d9488] border border-teal-200',
@@ -13,33 +15,77 @@ const STATUS_STYLES = {
 
 export default function EquipmentDetailPage() {
   const { id } = useParams();
+  const navigate = useNavigate();
+  const { user } = useAuth();
+
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [bookedMsg, setBookedMsg] = useState('');
+
+  const [selectedUnitId, setSelectedUnitId] = useState('');
+  const [bookedRanges, setBookedRanges] = useState([]);
+  const [calendarLoading, setCalendarLoading] = useState(false);
 
   useEffect(() => {
-    let active = true;
+    const controller = new AbortController();
 
     const fetchDetail = async () => {
       setLoading(true);
       setError('');
       try {
-        const res = await api.get(`/equipment/${id}`);
-        if (!active) return;
+        const res = await api.get(`/equipment/${id}`, { signal: controller.signal });
+        if (controller.signal.aborted) return;
         setData(res.data);
+
+        const units = res.data?.units || [];
+        const firstAvailable = units.find((u) => u.status === 'available') || units[0];
+        setSelectedUnitId(firstAvailable ? String(firstAvailable.id) : '');
       } catch (err) {
-        if (!active) return;
-        setError(err.response?.data?.message || 'Failed to load equipment.');
+        if (err.name === 'CanceledError' || err.name === 'AbortError') return;
+        if (!controller.signal.aborted) {
+          setError(err.response?.data?.message || 'Failed to load equipment.');
+        }
       } finally {
-        if (active) setLoading(false);
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
       }
     };
 
     fetchDetail();
-    return () => {
-      active = false;
-    };
+    return () => controller.abort();
   }, [id]);
+
+  useEffect(() => {
+    if (!selectedUnitId) return;
+
+    const controller = new AbortController();
+
+    const fetchAvailability = async () => {
+      setCalendarLoading(true);
+      try {
+        const res = await api.get(`/reservations/units/${selectedUnitId}/availability`, {
+          signal: controller.signal,
+        });
+        if (!controller.signal.aborted) {
+          setBookedRanges(Array.isArray(res.data) ? res.data : []);
+        }
+      } catch (err) {
+        if (err.name === 'CanceledError' || err.name === 'AbortError') return;
+        if (!controller.signal.aborted) {
+          setBookedRanges([]);
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setCalendarLoading(false);
+        }
+      }
+    };
+
+    fetchAvailability();
+    return () => controller.abort();
+  }, [selectedUnitId]);
 
   if (loading) {
     return <div className="w-full px-6 lg:px-10 py-8 text-sm text-slate-600">Loading...</div>;
@@ -50,6 +96,8 @@ export default function EquipmentDetailPage() {
   if (!data?.equipment) return null;
 
   const { equipment, photos = [], units = [] } = data;
+  const availableUnits = units.filter((u) => u.status === 'available');
+  const displayedRanges = selectedUnitId ? bookedRanges : [];
 
   return (
     <div className="w-full px-6 lg:px-10 py-8 space-y-8">
@@ -57,7 +105,20 @@ export default function EquipmentDetailPage() {
         ← Back to Catalog
       </Link>
 
-      <div className="bg-white rounded-2xl border border-slate-200 p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+      {bookedMsg && (
+        <div className="p-4 rounded-xl bg-teal-50 border border-teal-200 text-teal-900 flex flex-wrap items-center justify-between gap-3">
+          <span className="text-sm font-semibold">{bookedMsg}</span>
+          <button
+            type="button"
+            onClick={() => navigate('/reservations')}
+            className="px-3.5 py-1.5 rounded-lg bg-[#0d9488] text-white text-xs font-semibold"
+          >
+            View My Bookings
+          </button>
+        </div>
+      )}
+
+      <div className="bg-white rounded-2xl border border-slate-200 p-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="space-y-3">
           <div className="h-64 bg-slate-100 rounded-xl overflow-hidden flex items-center justify-center">
             {photos[0] ? (
@@ -110,9 +171,97 @@ export default function EquipmentDetailPage() {
             </div>
           </div>
         </div>
+
+        <div>
+          {user ? (
+            <BookEquipmentModal
+              equipment={{
+                ...equipment,
+                security_deposit: equipment.security_deposit_amount,
+                available_units: availableUnits.length,
+              }}
+              units={availableUnits}
+              onBooked={(created) => {
+                setBookedMsg(`Booking request #${created.id} submitted (Pending approval).`);
+                if (selectedUnitId) {
+                  api
+                    .get(`/reservations/units/${selectedUnitId}/availability`)
+                    .then((r) => setBookedRanges(Array.isArray(r.data) ? r.data : []))
+                    .catch(() => {});
+                }
+              }}
+            />
+          ) : (
+            <div className="bg-slate-50 border border-slate-200 rounded-xl p-5 space-y-3">
+              <h3 className="font-bold text-slate-900">Want to rent this item?</h3>
+              <p className="text-sm text-slate-600">
+                Sign in to your customer account to request a reservation.
+              </p>
+              <Link
+                to="/login"
+                className="inline-block px-4 py-2 rounded-lg bg-[#0d9488] hover:bg-teal-700 text-white text-sm font-semibold"
+              >
+                Login to Book
+              </Link>
+            </div>
+          )}
+        </div>
       </div>
 
-      {/* Individual Serial-Numbered Units */}
+      <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-lg font-extrabold text-black">Unit Availability Schedule</h2>
+            <p className="text-xs text-slate-500">
+              Dates below are already held by Pending, Confirmed, or Active reservations.
+            </p>
+          </div>
+
+          {units.length > 0 && (
+            <select
+              value={selectedUnitId}
+              onChange={(e) => {
+                const nextId = e.target.value;
+                setSelectedUnitId(nextId);
+                if (!nextId) setBookedRanges([]);
+              }}
+              className="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white text-black"
+            >
+              <option value="">Select a unit to check dates</option>
+              {units.map((u) => (
+                <option key={u.id} value={u.id}>
+                  {u.serial_number} ({u.status})
+                </option>
+              ))}
+            </select>
+          )}
+        </div>
+
+        {units.length === 0 ? (
+          <p className="text-sm text-slate-500">No units registered yet.</p>
+        ) : !selectedUnitId ? (
+          <p className="text-sm text-slate-500">Choose a unit above to view booked date ranges.</p>
+        ) : calendarLoading ? (
+          <p className="text-sm text-slate-500">Checking availability...</p>
+        ) : displayedRanges.length === 0 ? (
+          <p className="text-sm text-teal-700 font-medium">
+            No upcoming reservations on this unit — all dates are currently open.
+          </p>
+        ) : (
+          <div className="flex flex-wrap gap-2">
+            {displayedRanges.map((b) => (
+              <span
+                key={`${b.reservation_id}-${b.start_date}`}
+                className="px-3 py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold"
+              >
+                {String(b.start_date).slice(0, 10)} →{' '}
+                {String(b.end_date).slice(0, 10)} ({b.status})
+              </span>
+            ))}
+          </div>
+        )}
+      </div>
+
       <div className="bg-white rounded-2xl border border-slate-200 p-6">
         <h2 className="text-lg font-extrabold text-black mb-4">
           Individual Serial-Numbered Units ({units.length})

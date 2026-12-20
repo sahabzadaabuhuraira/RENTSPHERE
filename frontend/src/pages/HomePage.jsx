@@ -25,7 +25,6 @@ export default function HomePage() {
 
   return (
     <div className="w-full bg-white text-black">
-      {/* Hero Section */}
       <section className="w-full bg-slate-950 text-white py-20 px-6 lg:px-12">
         <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
           <div className="space-y-6">
@@ -92,7 +91,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Categories Section */}
       <section className="max-w-6xl mx-auto px-6 lg:px-10 py-16">
         <div className="flex items-end justify-between mb-8">
           <div>
@@ -122,7 +120,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Featured Equipment Section */}
       <section className="w-full bg-slate-50 border-y border-slate-200 py-16 px-6 lg:px-10">
         <div className="max-w-6xl mx-auto">
           <div className="flex items-end justify-between mb-8">
@@ -187,7 +184,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* How It Works */}
       <section className="max-w-6xl mx-auto px-6 lg:px-10 py-16">
         <h2 className="text-2xl lg:text-3xl font-extrabold text-black text-center mb-10">
           How RentSphere Works
@@ -217,9 +213,8 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Footer */}
       <footer className="w-full bg-slate-950 text-slate-400 py-8 px-6 lg:px-10 text-center text-sm">
-        <p className="text-white font-bold">RentSphere - Created & Managed By Sahabzada AbuHuraira</p>
+        <p className="text-white font-bold">RentSphere - Created & Managed By Sahabzada AbuHuraira & Team</p>
         <p className="mt-1 text-xs">Smart Equipment Rental &amp; Inventory Management Platform</p>
       </footer>
     </div>
