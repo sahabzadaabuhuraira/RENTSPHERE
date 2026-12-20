@@ -178,7 +178,6 @@ export default function ManageEquipmentPage() {
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Create Category */}
         <form onSubmit={handleCreateCategory} className="bg-white p-5 rounded-xl border border-slate-200 space-y-3">
           <h2 className="font-bold text-black">1. Add Category</h2>
           <input
@@ -201,7 +200,6 @@ export default function ManageEquipmentPage() {
           </button>
         </form>
 
-        {/* Add Serial Unit */}
         <form onSubmit={handleAddUnit} className="bg-white p-5 rounded-xl border border-slate-200 space-y-3">
           <h2 className="font-bold text-black">2. Add Serial-Numbered Unit</h2>
           <select
@@ -235,7 +233,6 @@ export default function ManageEquipmentPage() {
           </button>
         </form>
 
-        {/* Create Equipment */}
         <form onSubmit={handleCreateEquipment} className="bg-white p-5 rounded-xl border border-slate-200 space-y-3">
           <h2 className="font-bold text-black">3. Create Equipment Item</h2>
           <select
@@ -306,7 +303,6 @@ export default function ManageEquipmentPage() {
           </button>
         </form>
 
-        {/* Upload Equipment Photo */}
         <form onSubmit={handleUploadPhoto} className="bg-white p-5 rounded-xl border border-slate-200 space-y-3">
           <h2 className="font-bold text-black">4. Upload Equipment Photo</h2>
           <select

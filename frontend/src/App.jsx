@@ -17,6 +17,8 @@ import HistoryCosts from './pages/maintenance/HistoryCosts';
 import DynamicPricing from './pages/maintenance/DynamicPricing';
 import AuditLogs from './pages/maintenance/AuditLogs';
 import EquipmentAvailability from './pages/maintenance/EquipmentAvailability';
+import Reservations from './pages/Reservations';
+import AnalyticsReports from './pages/AnalyticsReports';
 
 export default function App() {
   return (
@@ -47,6 +49,10 @@ export default function App() {
             <Route path="/maintenance/pricing" element={<ProtectedRoute><DynamicPricing /></ProtectedRoute>} />
             <Route path="/maintenance/availability" element={<ProtectedRoute><EquipmentAvailability /></ProtectedRoute>} />
             <Route path="/maintenance/audit-logs" element={<ProtectedRoute><AuditLogs /></ProtectedRoute>} />
+            <Route path="/analytics" element={<ProtectedRoute><AnalyticsReports /></ProtectedRoute>}/>
+
+
+            <Route path="/reservations" element={<ProtectedRoute><Reservations /></ProtectedRoute>} />
           </Routes>
         </div>
       </BrowserRouter>

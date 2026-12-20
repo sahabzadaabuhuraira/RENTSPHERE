@@ -102,15 +102,16 @@ function AuditLogs() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm text-left">
-              <thead className="bg-[#e6f3f1] text-[#545454]">
+                            <thead className="bg-[#e6f3f1] text-[#545454]">
                 <tr>
-                  <th className="p-3">ID</th>
+                  <th className="p-3">Log ID</th>
                   <th className="p-3">User</th>
                   <th className="p-3">Action</th>
                   <th className="p-3">Target</th>
                   <th className="p-3">Old Status</th>
                   <th className="p-3">New Status</th>
-                  <th className="p-3">Date & Time</th>
+                  <th className="p-3">Details</th>
+                  <th className="p-3">Date &amp; Time</th>
                 </tr>
               </thead>
 
@@ -128,12 +129,15 @@ function AuditLogs() {
                       {log.action || 'N/A'}
                     </td>
                     <td className="p-3">
-                      {log.target || log.target_id || 'N/A'}
+                      {log.target
+                        ? `${log.target}${log.target_id ? ` #${log.target_id}` : ''}`
+                        : log.target_id || 'N/A'}
                     </td>
                     <td className="p-3">{log.old_status || 'N/A'}</td>
                     <td className="p-3">{log.new_status || 'N/A'}</td>
+                    <td className="p-3">{log.details || 'N/A'}</td>
                     <td className="p-3 whitespace-nowrap">
-                      {formatDate(log.timestamp || log.created_at)}
+                      {formatDate(log.created_at || log.timestamp)}
                     </td>
                   </tr>
                 ))}

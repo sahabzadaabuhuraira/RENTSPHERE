@@ -15,8 +15,12 @@ const costRoutes = require('./routes/costRoutes');
 const pricingRoutes = require('./routes/pricingRoutes');
 const auditRoutes = require('./routes/auditRoutes');
 const equipmentAvailabilityRoutes = require('./routes/equipmentAvailabilityRoutes');
+const analyticsRoutes = require('./routes/analyticsRoutes');
+
+const reservationRoutes = require('./routes/reservationRoutes');
 
 const errorMiddleware = require('./middleware/errorMiddleware');
+
 
 const app = express();
 app.use(cors());
@@ -43,6 +47,9 @@ app.use('/api/costs', costRoutes);
 app.use('/api/pricing', pricingRoutes);
 app.use('/api/audit-logs', auditRoutes);
 app.use('/api/equipment-availability', equipmentAvailabilityRoutes);
+app.use('/api/analytics', analyticsRoutes);
+
+app.use('/api/reservations', reservationRoutes);
 
 app.use(errorMiddleware);
 
