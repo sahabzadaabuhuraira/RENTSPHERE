@@ -11,37 +11,38 @@ export default function Navbar() {
   const [openMenu, setOpenMenu] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const closeAll = () => {
-    setOpenMenu(false);
-    setMobileOpen(false);
-  };
+  const staff = isStaff();
 
   const handleLogout = () => {
-    closeAll();
+    setMobileOpen(false);
+    setOpenMenu(false);
     logout();
     navigate('/login');
   };
 
-  const staffMode = isStaff();
+  const closeAll = () => {
+    setMobileOpen(false);
+    setOpenMenu(false);
+  };
 
   return (
-    <nav className="w-full bg-slate-950 text-white border-b border-slate-800 sticky top-0 z-50">
-      <div className="w-full px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-3 lg:gap-5 min-w-0">
+    <nav className="w-full bg-slate-950 text-white border-b border-slate-800 sticky top-0 z-50 overflow-x-clip">
+      <div className="w-full px-4 md:px-6 h-16 flex items-center justify-between gap-3 min-w-0">
+        {/* Left: Brand + Desktop Links */}
+        <div className="flex items-center gap-5 min-w-0">
           <Link to="/" onClick={closeAll} className="shrink-0">
             <BrandLogo size="sm" />
           </Link>
 
-          {/* Desktop links */}
-          <div className="hidden md:flex items-center gap-4 lg:gap-5">
+          <div className="hidden md:flex items-center gap-5">
             <Link to="/" className={linkClass}>Home</Link>
             <Link to="/catalog" className={linkClass}>Catalog</Link>
             {user && (
               <Link to="/reservations" className={linkClass}>
-                {staffMode ? 'Reservations' : 'My Bookings'}
+                {staff ? 'Reservations' : 'My Bookings'}
               </Link>
             )}
-            {staffMode && (
+            {staff && (
               <>
                 <Link to="/manage" className={linkClass}>Inventory</Link>
                 <Link to="/operations" className={linkClass}>Operations</Link>
@@ -71,11 +72,11 @@ export default function Navbar() {
           </div>
         </div>
 
-        {/* Desktop auth buttons */}
+        {/* Right: Desktop Auth */}
         <div className="hidden md:flex items-center gap-3 shrink-0">
           {user ? (
             <>
-              <span className="text-xs text-teal-300 font-bold uppercase max-w-[180px] truncate">
+              <span className="hidden lg:inline text-xs text-teal-300 font-bold uppercase whitespace-nowrap">
                 {user.full_name} · {user.role}
               </span>
               <button
@@ -91,83 +92,90 @@ export default function Navbar() {
               <Link to="/login" className="px-3 py-1.5 rounded-lg text-sm font-semibold hover:bg-white/15 whitespace-nowrap">
                 Login
               </Link>
-              <Link to="/register" className="px-3.5 py-1.5 rounded-lg bg-[#0d9488] hover:bg-[#0f766e] text-sm font-semibold whitespace-nowrap">
+              <Link to="/register" className="px-3.5 py-1.5 rounded-lg bg-[#0d9488] text-sm font-semibold whitespace-nowrap">
                 Register
               </Link>
             </>
           )}
         </div>
 
-        {/* Mobile hamburger button */}
+        {/* Mobile Hamburger Button */}
         <button
           type="button"
-          onClick={() => setMobileOpen((v) => !v)}
-          aria-expanded={mobileOpen}
           aria-label="Toggle navigation menu"
-          className="md:hidden shrink-0 px-2.5 py-1.5 rounded-lg border border-slate-700 text-sm font-semibold hover:bg-slate-800"
+          aria-expanded={mobileOpen}
+          onClick={() => setMobileOpen((v) => !v)}
+          className="md:hidden shrink-0 px-2.5 py-1.5 rounded-lg border border-slate-700 bg-slate-900 hover:bg-slate-800 text-sm font-semibold"
         >
           {mobileOpen ? '✕' : '☰'}
         </button>
       </div>
 
-      {/* Mobile drawer */}
+      {/* Mobile Drawer */}
       {mobileOpen && (
         <div className="md:hidden border-t border-slate-800 bg-slate-950 px-4 py-3 space-y-2">
-          <div className="flex flex-col space-y-2">
-            <Link to="/" onClick={closeAll} className="py-1 text-sm font-semibold hover:text-teal-300">Home</Link>
-            <Link to="/catalog" onClick={closeAll} className="py-1 text-sm font-semibold hover:text-teal-300">Catalog</Link>
-            {user && (
-              <Link to="/reservations" onClick={closeAll} className="py-1 text-sm font-semibold hover:text-teal-300">
-                {staffMode ? 'Reservations' : 'My Bookings'}
+          <Link to="/" onClick={closeAll} className="block py-2 text-sm font-semibold hover:text-teal-300">
+            Home
+          </Link>
+          <Link to="/catalog" onClick={closeAll} className="block py-2 text-sm font-semibold hover:text-teal-300">
+            Catalog
+          </Link>
+          {user && (
+            <Link to="/reservations" onClick={closeAll} className="block py-2 text-sm font-semibold hover:text-teal-300">
+              {staff ? 'Reservations' : 'My Bookings'}
+            </Link>
+          )}
+          {staff && (
+            <div className="pt-1 border-t border-slate-800 space-y-1">
+              <Link to="/manage" onClick={closeAll} className="block py-2 text-sm font-semibold hover:text-teal-300">
+                Inventory
               </Link>
-            )}
-            {staffMode && (
-              <>
-                <Link to="/manage" onClick={closeAll} className="py-1 text-sm font-semibold hover:text-teal-300">Inventory</Link>
-                <Link to="/operations" onClick={closeAll} className="py-1 text-sm font-semibold hover:text-teal-300">Operations</Link>
-                <Link to="/analytics" onClick={closeAll} className="py-1 text-sm font-semibold hover:text-teal-300">Analytics</Link>
-                <div className="pt-1 border-t border-slate-800 space-y-1">
-                  <div className="text-xs uppercase tracking-wider text-slate-400">Maintenance</div>
-                  <Link to="/maintenance" onClick={closeAll} className="block py-1 pl-2 text-sm hover:text-teal-300">Schedules</Link>
-                  <Link to="/maintenance/work-orders" onClick={closeAll} className="block py-1 pl-2 text-sm hover:text-teal-300">Work Orders</Link>
-                  <Link to="/maintenance/pricing" onClick={closeAll} className="block py-1 pl-2 text-sm hover:text-teal-300">Pricing</Link>
-                  <Link to="/maintenance/audit-logs" onClick={closeAll} className="block py-1 pl-2 text-sm hover:text-teal-300">Audit Logs</Link>
-                </div>
-              </>
-            )}
-          </div>
+              <Link to="/operations" onClick={closeAll} className="block py-2 text-sm font-semibold hover:text-teal-300">
+                Operations
+              </Link>
+              <Link to="/analytics" onClick={closeAll} className="block py-2 text-sm font-semibold hover:text-teal-300">
+                Analytics
+              </Link>
+              <div className="pl-3 space-y-1 text-slate-300">
+                <Link to="/maintenance" onClick={closeAll} className="block py-1.5 text-sm hover:text-teal-300">Schedules</Link>
+                <Link to="/maintenance/work-orders" onClick={closeAll} className="block py-1.5 text-sm hover:text-teal-300">Work Orders</Link>
+                <Link to="/maintenance/pricing" onClick={closeAll} className="block py-1.5 text-sm hover:text-teal-300">Pricing</Link>
+                <Link to="/maintenance/audit-logs" onClick={closeAll} className="block py-1.5 text-sm hover:text-teal-300">Audit Logs</Link>
+              </div>
+            </div>
+          )}
 
-          <div className="pt-3 border-t border-slate-800 flex items-center gap-2">
+          <div className="pt-3 border-t border-slate-800 flex flex-col gap-2">
             {user ? (
-              <div className="w-full flex items-center justify-between gap-2">
-                <span className="text-xs text-teal-300 font-bold uppercase truncate">
+              <>
+                <span className="text-xs text-teal-300 font-bold uppercase break-words">
                   {user.full_name} · {user.role}
                 </span>
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="shrink-0 px-3 py-1.5 rounded-lg bg-white/15 text-sm font-semibold"
+                  className="w-full py-2 rounded-lg bg-white/15 hover:bg-white/25 text-sm font-semibold"
                 >
                   Logout
                 </button>
-              </div>
+              </>
             ) : (
-              <>
+              <div className="flex gap-2">
                 <Link
                   to="/login"
                   onClick={closeAll}
-                  className="flex-1 text-center px-3 py-2 rounded-lg border border-slate-700 text-sm font-semibold"
+                  className="flex-1 text-center py-2 rounded-lg border border-slate-700 text-sm font-semibold hover:bg-white/15"
                 >
                   Login
                 </Link>
                 <Link
                   to="/register"
                   onClick={closeAll}
-                  className="flex-1 text-center px-3 py-2 rounded-lg bg-[#0d9488] text-sm font-semibold"
+                  className="flex-1 text-center py-2 rounded-lg bg-[#0d9488] text-sm font-semibold"
                 >
                   Register
                 </Link>
-              </>
+              </div>
             )}
           </div>
         </div>
