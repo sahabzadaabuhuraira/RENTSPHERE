@@ -1,4 +1,5 @@
 const pool = require('../config/db');
+const { uploadBufferToPixelVault } = require('../config/pixelvault');
 
 const getCategories = async (req, res, next) => {
   try {
@@ -230,11 +231,11 @@ const uploadEquipmentPhoto = async (req, res, next) => {
     const { id } = req.params;
     const { caption, is_primary = false } = req.body;
 
-    if (!req.file) {
+    if (!req.file || !req.file.buffer) {
       return res.status(400).json({ message: 'Image file is required (field name: photo).' });
     }
 
-    const imageUrl = `/uploads/${req.file.filename}`;
+    const imageUrl = await uploadBufferToPixelVault(req.file);
     const primaryFlag = String(is_primary) === 'true';
 
     if (primaryFlag) {

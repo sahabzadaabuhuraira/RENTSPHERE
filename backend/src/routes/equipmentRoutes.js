@@ -1,11 +1,10 @@
 const express = require('express');
 const multer = require('multer');
-const path = require('path');
-const fs = require('fs');
 const router = express.Router();
 
 const authMiddleware = require('../middleware/authMiddleware');
 const roleMiddleware = require('../middleware/roleMiddleware');
+const { upload } = require('../config/pixelvault'); // memoryStorage upload instance
 const {
   getCategories,
   createCategory,
@@ -20,21 +19,9 @@ const {
   updateUnitStatus,
 } = require('../controllers/equipmentController');
 
-const uploadDir = path.join(__dirname, '../../uploads');
-if (!fs.existsSync(uploadDir)) {
-  fs.mkdirSync(uploadDir, { recursive: true });
-}
-
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => cb(null, uploadDir),
-  filename: (req, file, cb) => {
-    const ext = path.extname(file.originalname);
-    cb(null, `equip-${Date.now()}-${Math.round(Math.random() * 1e6)}${ext}`);
-  },
-});
-
-const upload = multer({
-  storage,
+// Keep image-only validation & 5MB limit on top of memoryStorage
+const photoUpload = multer({
+  storage: upload.storage,
   limits: { fileSize: 5 * 1024 * 1024 },
   fileFilter: (req, file, cb) => {
     if (file.mimetype.startsWith('image/')) cb(null, true);
@@ -57,12 +44,17 @@ router.post(
   '/equipment/:id/photos',
   authMiddleware,
   roleMiddleware(...staffRoles),
-  upload.single('photo'),
+  photoUpload.single('photo'),
   uploadEquipmentPhoto
 );
 
 router.get('/equipment/:id/units', getUnitsByEquipment);
 router.post('/equipment/:id/units', authMiddleware, roleMiddleware(...staffRoles), createUnit);
-router.patch('/units/:unitId/status', authMiddleware, roleMiddleware('admin', 'manager', 'rental_staff', 'technician'), updateUnitStatus);
+router.patch(
+  '/units/:unitId/status',
+  authMiddleware,
+  roleMiddleware('admin', 'manager', 'rental_staff', 'technician'),
+  updateUnitStatus
+);
 
 module.exports = router;
