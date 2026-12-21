@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Html5Qrcode } from 'html5-qrcode';
-import api, { ASSET_BASE_URL } from '../api/client';
+import api from '../api/client';
 
 const errorMessage = (error) =>
   error.response?.data?.error || error.response?.data?.message || error.message || 'Request failed.';
@@ -30,17 +30,16 @@ export default function HandoverBillingPage() {
 
   useEffect(() => {
     let mounted = true;
-    fetch(`${ASSET_BASE_URL}/health`)
-      .then((r) => {
+    api
+      .get('/health')
+      .then(() => {
         if (!mounted) return;
-        if (r.ok) {
-          setMessage('Connected to RentSphere API.');
-          setMessageType('success');
-        }
+        setMessage('Connected to RentSphere API.');
+        setMessageType('success');
       })
       .catch(() => {
         if (!mounted) return;
-        setMessage('API is not reachable on port 5000.');
+        setMessage('RentSphere API is not reachable. Check your backend.');
         setMessageType('error');
       });
     return () => {
