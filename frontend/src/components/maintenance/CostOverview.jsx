@@ -1,6 +1,5 @@
-
 import { useEffect, useState } from 'react';
-import axios from 'axios';
+import api from '../../api/client';
 
 function CostOverview() {
   const [costs, setCosts] = useState({
@@ -17,10 +16,9 @@ function CostOverview() {
 
     const fetchCosts = async () => {
       try {
-        const response = await axios.get(
-          'http://localhost:5000/api/costs',
-          { signal: controller.signal }
-        );
+        const response = await api.get('/costs', {
+          signal: controller.signal
+        });
 
         if (!controller.signal.aborted) {
           setCosts(response.data);
