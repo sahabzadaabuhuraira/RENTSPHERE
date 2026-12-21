@@ -1,4 +1,3 @@
-
 const express = require('express');
 const router = express.Router();
 const pool = require('../config/db');
@@ -6,7 +5,7 @@ const pool = require('../config/db');
 router.get('/', async (req, res) => {
   try {
     const maintenanceResult = await pool.query(
-      `SELECT COALESCE(SUM(estimated_cost), 0) AS total
+      `SELECT COALESCE(SUM(repair_cost), 0) AS total
        FROM maintenance_schedules`
     );
 
@@ -28,7 +27,6 @@ router.get('/', async (req, res) => {
       totalRepairCost: repairCost,
       combinedExpenses: maintenanceCost + repairCost
     });
-
   } catch (error) {
     res.status(500).json({
       error: error.message

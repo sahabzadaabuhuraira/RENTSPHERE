@@ -1,4 +1,3 @@
-
 const express = require('express');
 const router = express.Router();
 const pool = require('../config/db');
@@ -98,7 +97,7 @@ router.get('/history', async (req, res) => {
         description,
         status,
         assigned_technician,
-        estimated_cost AS cost,
+        repair_cost AS cost,
         scheduled_date::date AS record_date,
         created_at
       FROM maintenance_schedules
@@ -142,13 +141,16 @@ router.post('/', async (req, res) => {
       scheduled_date,
       next_due_date,
       assigned_technician,
+      repair_cost,
       estimated_cost
     } = req.body;
+
+    const costValue = repair_cost ?? estimated_cost ?? 0;
 
     const result = await pool.query(
       `INSERT INTO maintenance_schedules
       (equipment_id, equipment_name, maintenance_type, description,
-      scheduled_date, next_due_date, assigned_technician, estimated_cost)
+      scheduled_date, next_due_date, assigned_technician, repair_cost)
       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
       RETURNING *`,
       [
@@ -159,7 +161,7 @@ router.post('/', async (req, res) => {
         scheduled_date,
         next_due_date,
         assigned_technician,
-        estimated_cost
+        costValue
       ]
     );
 
@@ -194,8 +196,11 @@ router.put('/:id', async (req, res) => {
       next_due_date,
       status,
       assigned_technician,
+      repair_cost,
       estimated_cost
     } = req.body;
+
+    const costValue = repair_cost ?? estimated_cost ?? 0;
 
     const oldRecord = await pool.query(
       'SELECT * FROM maintenance_schedules WHERE id = $1',
@@ -217,7 +222,7 @@ router.put('/:id', async (req, res) => {
            next_due_date = $5,
            status = $6,
            assigned_technician = $7,
-           estimated_cost = $8
+           repair_cost = $8
        WHERE id = $9
        RETURNING *`,
       [
@@ -228,7 +233,7 @@ router.put('/:id', async (req, res) => {
         next_due_date,
         status,
         assigned_technician,
-        estimated_cost,
+        costValue,
         id
       ]
     );
