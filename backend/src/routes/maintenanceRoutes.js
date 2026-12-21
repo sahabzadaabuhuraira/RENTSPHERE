@@ -97,7 +97,7 @@ router.get('/history', async (req, res) => {
         description,
         status,
         assigned_technician,
-        repair_cost AS cost,
+        0::numeric AS cost,
         scheduled_date::date AS record_date,
         created_at
       FROM maintenance_schedules
@@ -140,18 +140,14 @@ router.post('/', async (req, res) => {
       description,
       scheduled_date,
       next_due_date,
-      assigned_technician,
-      repair_cost,
-      estimated_cost
+      assigned_technician
     } = req.body;
-
-    const costValue = repair_cost ?? estimated_cost ?? 0;
 
     const result = await pool.query(
       `INSERT INTO maintenance_schedules
       (equipment_id, equipment_name, maintenance_type, description,
-      scheduled_date, next_due_date, assigned_technician, repair_cost)
-      VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+      scheduled_date, next_due_date, assigned_technician)
+      VALUES ($1, $2, $3, $4, $5, $6, $7)
       RETURNING *`,
       [
         equipment_id,
@@ -160,8 +156,7 @@ router.post('/', async (req, res) => {
         description,
         scheduled_date,
         next_due_date,
-        assigned_technician,
-        costValue
+        assigned_technician
       ]
     );
 
@@ -195,12 +190,8 @@ router.put('/:id', async (req, res) => {
       scheduled_date,
       next_due_date,
       status,
-      assigned_technician,
-      repair_cost,
-      estimated_cost
+      assigned_technician
     } = req.body;
-
-    const costValue = repair_cost ?? estimated_cost ?? 0;
 
     const oldRecord = await pool.query(
       'SELECT * FROM maintenance_schedules WHERE id = $1',
@@ -221,9 +212,8 @@ router.put('/:id', async (req, res) => {
            scheduled_date = $4,
            next_due_date = $5,
            status = $6,
-           assigned_technician = $7,
-           repair_cost = $8
-       WHERE id = $9
+           assigned_technician = $7
+       WHERE id = $8
        RETURNING *`,
       [
         equipment_name,
@@ -233,7 +223,6 @@ router.put('/:id', async (req, res) => {
         next_due_date,
         status,
         assigned_technician,
-        costValue,
         id
       ]
     );
