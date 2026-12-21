@@ -1,8 +1,5 @@
-
 import { useEffect, useState } from 'react';
-import axios from 'axios';
-
-const API = 'http://localhost:5000/api';
+import api from '../../api/client';
 
 const emptyForm = {
   equipment_id: '',
@@ -33,7 +30,7 @@ function WorkOrders() {
 
     const loadWorkOrders = async () => {
       try {
-        const response = await axios.get(`${API}/work-orders`, {
+        const response = await api.get('/work-orders', {
           signal: controller.signal
         });
 
@@ -108,20 +105,20 @@ function WorkOrders() {
 
     try {
       if (editId) {
-        await axios.put(`${API}/work-orders/${editId}`, data);
+        await api.put(`/work-orders/${editId}`, data);
         setMessage('Work order updated successfully.');
       } else {
-        await axios.post(`${API}/work-orders`, data);
+        await api.post('/work-orders', data);
         setMessage('Work order added successfully.');
       }
 
-      const response = await axios.get(`${API}/work-orders`);
+      const response = await api.get('/work-orders');
       setWorkOrders(response.data);
       setError('');
       resetForm();
-    } catch (error) {
+    } catch (err) {
       setError(
-        error.response?.data?.error ||
+        err.response?.data?.error ||
         'Unable to save work order. Please check your backend.'
       );
       setMessage('');
@@ -160,7 +157,7 @@ function WorkOrders() {
     if (!confirmDelete) return;
 
     try {
-      await axios.delete(`${API}/work-orders/${id}`);
+      await api.delete(`/work-orders/${id}`);
 
       setWorkOrders((previous) =>
         previous.filter((order) => order.id !== id)
@@ -172,9 +169,9 @@ function WorkOrders() {
       if (editId === id) {
         resetForm();
       }
-    } catch (error) {
+    } catch (err) {
       setError(
-        error.response?.data?.error ||
+        err.response?.data?.error ||
         'Unable to delete work order.'
       );
       setMessage('');

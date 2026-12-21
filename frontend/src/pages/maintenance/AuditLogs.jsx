@@ -1,8 +1,5 @@
-
 import { useEffect, useState } from 'react';
-import axios from 'axios';
-
-const API = 'http://localhost:5000/api';
+import api from '../../api/client';
 
 function AuditLogs() {
   const [logs, setLogs] = useState([]);
@@ -14,8 +11,8 @@ function AuditLogs() {
 
     const loadAuditLogs = async () => {
       try {
-        const response = await axios.get(`${API}/audit-logs`, {
-          signal: controller.signal
+        const response = await api.get('/audit-logs', {
+          signal: controller.signal,
         });
 
         if (!controller.signal.aborted) {
@@ -102,7 +99,7 @@ function AuditLogs() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm text-left">
-                            <thead className="bg-[#e6f3f1] text-[#545454]">
+              <thead className="bg-[#e6f3f1] text-[#545454]">
                 <tr>
                   <th className="p-3">Log ID</th>
                   <th className="p-3">User</th>

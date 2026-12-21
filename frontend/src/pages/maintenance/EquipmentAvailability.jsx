@@ -1,8 +1,7 @@
-
 import { useEffect, useState } from 'react';
-import axios from 'axios';
+import api from '../../api/client';
 
-const API = 'http://localhost:5000/api/equipment-availability';
+const ENDPOINT = '/equipment-availability';
 
 function EquipmentAvailability() {
   const [equipment, setEquipment] = useState([]);
@@ -19,7 +18,7 @@ function EquipmentAvailability() {
 
   const fetchEquipment = async () => {
     try {
-      const response = await axios.get(API);
+      const response = await api.get(ENDPOINT);
       setEquipment(response.data);
       setError('');
     } catch {
@@ -34,7 +33,7 @@ function EquipmentAvailability() {
 
     const loadEquipment = async () => {
       try {
-        const response = await axios.get(API, {
+        const response = await api.get(ENDPOINT, {
           signal: controller.signal
         });
 
@@ -74,7 +73,7 @@ function EquipmentAvailability() {
     }
 
     try {
-      await axios.post(API, form);
+      await api.post(ENDPOINT, form);
 
       setMessage('Equipment added successfully!');
       setError('');
@@ -95,7 +94,7 @@ function EquipmentAvailability() {
 
   const updateStatus = async (item, status) => {
     try {
-      await axios.put(`${API}/${item.id}`, {
+      await api.put(`${ENDPOINT}/${item.id}`, {
         availability_status: status,
         maintenance_reason:
           status === 'Available' ? null : item.maintenance_reason
@@ -119,7 +118,7 @@ function EquipmentAvailability() {
     if (!confirmed) return;
 
     try {
-      await axios.delete(`${API}/${id}`);
+      await api.delete(`${ENDPOINT}/${id}`);
 
       setMessage('Equipment deleted successfully!');
       setError('');

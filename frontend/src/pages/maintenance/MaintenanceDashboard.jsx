@@ -1,8 +1,5 @@
-
 import { useEffect, useState } from 'react';
-import axios from 'axios';
-
-const API = 'http://localhost:5000/api';
+import api from '../../api/client';
 
 function Dashboard() {
   const [maintenance, setMaintenance] = useState([]);
@@ -24,13 +21,13 @@ function Dashboard() {
       try {
         const [maintenanceRes, workOrdersRes, costsRes] =
           await Promise.all([
-            axios.get(`${API}/maintenance`, {
+            api.get('/maintenance', {
               signal: controller.signal
             }),
-            axios.get(`${API}/work-orders`, {
+            api.get('/work-orders', {
               signal: controller.signal
             }),
-            axios.get(`${API}/costs`, {
+            api.get('/costs', {
               signal: controller.signal
             })
           ]);

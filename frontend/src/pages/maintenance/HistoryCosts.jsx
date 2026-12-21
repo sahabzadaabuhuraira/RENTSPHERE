@@ -1,8 +1,5 @@
-
 import { useEffect, useState } from 'react';
-import axios from 'axios';
-
-const API = 'http://localhost:5000/api';
+import api from '../../api/client';
 
 function HistoryCosts() {
   const [history, setHistory] = useState([]);
@@ -20,10 +17,10 @@ function HistoryCosts() {
     const loadHistoryAndCosts = async () => {
       try {
         const [historyResponse, costsResponse] = await Promise.all([
-          axios.get(`${API}/maintenance/history`, {
+          api.get('/maintenance/history', {
             signal: controller.signal
           }),
-          axios.get(`${API}/costs`, {
+          api.get('/costs', {
             signal: controller.signal
           })
         ]);

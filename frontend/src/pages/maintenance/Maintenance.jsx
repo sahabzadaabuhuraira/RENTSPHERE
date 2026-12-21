@@ -1,8 +1,5 @@
-
 import { useEffect, useState } from 'react';
-import axios from 'axios';
-
-const API = 'http://localhost:5000/api';
+import api from '../../api/client';
 
 const inputClass =
   'w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-[#545454] outline-none transition focus:border-[#0d9488] focus:ring-2 focus:ring-teal-200';
@@ -29,7 +26,7 @@ function Maintenance() {
 
   const fetchMaintenance = async () => {
     try {
-      const response = await axios.get(`${API}/maintenance`);
+      const response = await api.get('/maintenance');
       setMaintenance(response.data);
       setError('');
     } catch {
@@ -44,7 +41,7 @@ function Maintenance() {
 
     const loadMaintenance = async () => {
       try {
-        const response = await axios.get(`${API}/maintenance`, {
+        const response = await api.get('/maintenance', {
           signal: controller.signal
         });
 
@@ -119,10 +116,10 @@ function Maintenance() {
       };
 
       if (editId !== null) {
-        await axios.put(`${API}/maintenance/${editId}`, data);
+        await api.put(`/maintenance/${editId}`, data);
         setMessage('Maintenance record updated successfully!');
       } else {
-        await axios.post(`${API}/maintenance`, data);
+        await api.post('/maintenance', data);
         setMessage('Maintenance record added successfully!');
       }
 
@@ -170,7 +167,7 @@ function Maintenance() {
     setError('');
 
     try {
-      await axios.delete(`${API}/maintenance/${id}`);
+      await api.delete(`/maintenance/${id}`);
       setMessage('Maintenance record deleted successfully!');
 
       await fetchMaintenance();

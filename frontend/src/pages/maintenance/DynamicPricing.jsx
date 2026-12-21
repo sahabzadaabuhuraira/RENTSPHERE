@@ -1,8 +1,5 @@
-
 import { useEffect, useState } from 'react';
-import axios from 'axios';
-
-const API = 'http://localhost:5000/api';
+import api from '../../api/client';
 
 const emptyForm = {
   equipment_id: '',
@@ -28,7 +25,7 @@ function DynamicPricing() {
 
     const loadPricing = async () => {
       try {
-        const response = await axios.get(`${API}/pricing`, {
+        const response = await api.get('/pricing', {
           signal: controller.signal
         });
 
@@ -124,14 +121,14 @@ function DynamicPricing() {
 
     try {
       if (editId) {
-        await axios.put(`${API}/pricing/${editId}`, data);
+        await api.put(`/pricing/${editId}`, data);
         setMessage('Pricing rule updated successfully.');
       } else {
-        await axios.post(`${API}/pricing`, data);
+        await api.post('/pricing', data);
         setMessage('Pricing rule added successfully.');
       }
 
-      const response = await axios.get(`${API}/pricing`);
+      const response = await api.get('/pricing');
       setPricing(response.data);
       setError('');
       resetForm();
@@ -167,7 +164,7 @@ function DynamicPricing() {
     if (!confirmDelete) return;
 
     try {
-      await axios.delete(`${API}/pricing/${id}`);
+      await api.delete(`/pricing/${id}`);
 
       setPricing((previous) =>
         previous.filter((item) => item.id !== id)
