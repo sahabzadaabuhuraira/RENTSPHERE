@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import api, { ASSET_BASE_URL } from '../api/client';
+import api from '../api/client';
 import { useAuth } from '../context/useAuth';
 import BookEquipmentModal from '../components/BookEquipmentModal';
+import { resolvePhotoUrl } from '../utils/resolvePhotoUrl';
 
 const STATUS_STYLES = {
   available: 'bg-teal-50 text-[#0d9488] border border-teal-200',
@@ -123,7 +124,7 @@ export default function EquipmentDetailPage() {
           <div className="h-64 bg-slate-100 rounded-xl overflow-hidden flex items-center justify-center">
             {photos[0] ? (
               <img
-                src={`${ASSET_BASE_URL}${photos[0].image_url}`}
+                src={resolvePhotoUrl(photos[0].image_url)}
                 alt={equipment.name}
                 className="w-full h-full object-cover"
               />
@@ -136,7 +137,7 @@ export default function EquipmentDetailPage() {
               {photos.map((p) => (
                 <img
                   key={p.id}
-                  src={`${ASSET_BASE_URL}${p.image_url}`}
+                  src={resolvePhotoUrl(p.image_url)}
                   alt={p.caption || equipment.name}
                   className="h-16 w-full object-cover rounded-lg border border-slate-200"
                 />

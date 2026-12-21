@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import api, { ASSET_BASE_URL } from '../api/client';
+import api from '../api/client';
 import { useAuth } from '../context/useAuth';
 import BookEquipmentModal from '../components/BookEquipmentModal';
+import { resolvePhotoUrl } from '../utils/resolvePhotoUrl';
 
 export default function CatalogPage() {
   const [searchParams] = useSearchParams();
@@ -143,7 +144,7 @@ export default function CatalogPage() {
                 <div className="h-48 bg-slate-100 flex items-center justify-center overflow-hidden">
                   {item.primary_image ? (
                     <img
-                      src={`${ASSET_BASE_URL}${item.primary_image}`}
+                      src={resolvePhotoUrl(item.primary_image)}
                       alt={item.name}
                       className="w-full h-full object-cover"
                     />

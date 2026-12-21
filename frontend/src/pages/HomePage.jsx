@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import api, { ASSET_BASE_URL } from '../api/client';
+import api from '../api/client';
+import { resolvePhotoUrl } from '../utils/resolvePhotoUrl';
 
 export default function HomePage() {
   const [categories, setCategories] = useState([]);
@@ -142,7 +143,7 @@ export default function HomePage() {
                   <div className="h-48 bg-slate-100 flex items-center justify-center overflow-hidden">
                     {item.primary_image ? (
                       <img
-                        src={`${ASSET_BASE_URL}${item.primary_image}`}
+                        src={resolvePhotoUrl(item.primary_image)}
                         alt={item.name}
                         className="w-full h-full object-cover"
                       />
