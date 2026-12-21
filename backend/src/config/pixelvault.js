@@ -6,7 +6,8 @@ const upload = multer({
 });
 
 async function uploadBufferToPixelVault(file) {
-  const baseUrl = (process.env.PIXELVAULT_API_URL || 'ttps://api.pixelvault.dev/v1/images').replace(/\/+$/, '');
+  const rawUrl = (process.env.PIXELVAULT_API_URL || 'https://api.pixelvault.dev/v1/images').replace(/\/+$/, '');
+  const endpoint = rawUrl.includes('/v1/images') ? rawUrl : `${rawUrl}/v1/images`;
   const apiKey = process.env.PIXELVAULT_API_KEY;
 
   if (!apiKey) {
@@ -17,8 +18,7 @@ async function uploadBufferToPixelVault(file) {
   const blob = new Blob([file.buffer], { type: file.mimetype || 'application/octet-stream' });
   formData.append('file', blob, file.originalname || 'upload.jpg');
 
-  // Verify exact upload path & Bearer/header format against /openapi.json
-  const res = await fetch(`${baseUrl}/uploads`, {
+  const res = await fetch(endpoint, {
     method: 'POST',
     headers: { Authorization: `Bearer ${apiKey}` },
     body: formData,
@@ -30,9 +30,9 @@ async function uploadBufferToPixelVault(file) {
   }
 
   const data = await res.json();
-  const url = data.url || data.cdn_url || data.secure_url;
+  const url = data.url || data.cdn_url || data.secure_url || data.image?.url || data.data?.url;
   if (!url) {
-    throw new Error('PixelVault response did not include an image URL');
+    throw new Error(`PixelVault response missing URL: ${JSON.stringify(data)}`);
   }
 
   return url;
